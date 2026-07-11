@@ -1,21 +1,20 @@
+import Reveal from "./Reveal";
+
 const pillars = [
   {
-    icon: "◈",
-    title: "Kommunikation",
+    title: "Koordiniert",
     description:
-      "Klare Ansagen, koordinierte Squads. Bei der DSG kommt kein Infanterist allein durch.",
+      "Festgelegte Rollen, klare Kommandos. DSG-Squads sind keine Pub-Gruppe — jeder Squad Leader weiß, was sein Team tut.",
   },
   {
-    icon: "◉",
-    title: "Teamplay",
+    title: "Verwurzelt",
     description:
-      "Von Squad Leader bis Rifleman — jeder kennt seine Rolle. Gemeinsam gewinnen wir.",
+      "Gegründet 2017. Nicht das nächste Discord-Experiment. Eine Gemeinschaft, die Squad überlebt hat.",
   },
   {
-    icon: "◎",
-    title: "Struktur",
+    title: "Deutschsprachig",
     description:
-      "Koordinierte Angriffe, geordnete Verteidigung. Squad wie es sein soll.",
+      "Kein Sprachgemisch im Funk. Jedes Kommando kommt an — weil es auf Deutsch kommt.",
   },
 ];
 
@@ -23,65 +22,69 @@ export default function AboutSection() {
   return (
     <section
       id="community"
-      className="relative py-24 overflow-hidden"
+      className="relative py-16 md:py-36 overflow-hidden"
       style={{
         backgroundImage: "url('/dsg_images/Breach_in.webp')",
         backgroundSize: "cover",
         backgroundPosition: "center top",
       }}
     >
-      <div className="absolute inset-0 bg-gradient-to-r from-[#0D0F0E]/90 via-[#0D0F0E]/60 to-[#0D0F0E]/30" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[oklch(8.3%_0.006_152)]/95 via-[oklch(8.3%_0.006_152)]/70 to-[oklch(8.3%_0.006_152)]/40" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-6">
-        <div className="grid md:grid-cols-2 gap-16 items-start">
-          {/* Left */}
+        <div className="grid md:grid-cols-2 gap-12 md:gap-24 items-start">
+
+          {/* Left: statement */}
           <div>
-            <p
-              className="text-[#FFC40B] text-xs font-bold uppercase tracking-[0.25em] mb-3"
-              style={{ fontFamily: "var(--font-barlow), sans-serif", fontWeight: 700 }}
-            >
-              Über uns
-            </p>
-            <h2
-              className="text-4xl md:text-5xl font-black uppercase text-[#F0EDE8] leading-tight mb-6"
-              style={{ fontFamily: "var(--font-barlow), 'Arial Narrow', sans-serif", fontWeight: 900 }}
-            >
-              Squad spielen <br />
-              <span className="text-[#FFC40B]">wie es gemeint ist.</span>
-            </h2>
-            <div className="space-y-4 text-[#7A7872] leading-relaxed">
-              <p>
-                Seit 2017 bringen wir deutschsprachige Squad-Spieler zusammen. Was als
-                kleine Gruppe begann, ist heute die größte ihrer Art — über 125+
-                Mitglieder stark.
-              </p>
-              <p>
-                Bei der DSG geht es nicht ums K/D-Ratio. Es geht um Kommunikation,
-                Koordination und das Gefühl, als Einheit zu gewinnen.
-              </p>
-            </div>
+            <Reveal variant="fade">
+              <h2
+                className="font-black uppercase leading-[0.9] text-[oklch(94.4%_0.006_74)] mb-8"
+                style={{
+                  fontFamily: "var(--font-barlow), 'Arial Narrow', sans-serif",
+                  fontWeight: 900,
+                  fontSize: "clamp(2.5rem, 5vw, 4.25rem)",
+                  textWrap: "balance",
+                }}
+              >
+                Squad spielen
+                <br />
+                <span className="text-[oklch(82.6%_0.179_82)]">wie es gemeint ist.</span>
+              </h2>
+            </Reveal>
+            <Reveal delay={120}>
+              <div className="space-y-4 text-[oklch(60%_0.008_70)] leading-relaxed max-w-sm">
+                <p>
+                  Seit 2017 bringen wir deutschsprachige Squad-Spieler zusammen. Was als
+                  kleine Gruppe begann, ist heute die beste ihrer Art — mit über 125
+                  Mitgliedern.
+                </p>
+                <p>
+                  Bei der DSG geht es nicht ums K/D-Ratio. Es geht um Kommunikation,
+                  Koordination und das Gefühl, als Einheit zu gewinnen.
+                </p>
+              </div>
+            </Reveal>
           </div>
 
           {/* Right: pillars */}
-          <div className="space-y-4">
-            {pillars.map((p) => (
-              <div
-                key={p.title}
-                className="flex items-start gap-4 border border-[#2A2D2B] bg-[#1A1C1B]/80 backdrop-blur-sm p-5 hover:border-[#FFC40B]/30 transition-colors group"
-              >
-                <span className="text-[#FFC40B] text-xl mt-0.5 shrink-0">{p.icon}</span>
-                <div>
+          <div>
+            {pillars.map((p, i) => (
+              <Reveal key={p.title} delay={i * 130} variant="rise">
+                <div className="border-b border-[oklch(19.4%_0.006_152)] py-7 first:border-t">
                   <h3
-                    className="text-base font-bold uppercase text-[#F0EDE8] mb-1"
-                    style={{ fontFamily: "var(--font-barlow), sans-serif", fontWeight: 700 }}
+                    className="text-xl font-black uppercase text-[oklch(94.4%_0.006_74)] mb-2 tracking-wide"
+                    style={{ fontFamily: "var(--font-barlow), sans-serif", fontWeight: 900 }}
                   >
                     {p.title}
                   </h3>
-                  <p className="text-[#7A7872] text-sm leading-relaxed">{p.description}</p>
+                  <p className="text-[oklch(52.3%_0.009_67)] text-sm leading-relaxed">
+                    {p.description}
+                  </p>
                 </div>
-              </div>
+              </Reveal>
             ))}
           </div>
+
         </div>
       </div>
     </section>

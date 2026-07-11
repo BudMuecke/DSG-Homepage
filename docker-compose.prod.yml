@@ -1,0 +1,42 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: dsg_user
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: dsg_homepage
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dsg_user -d dsg_homepage"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      target: runner
+    image: dsg-homepage:latest
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://dsg_user:${DB_PASSWORD}@db:5432/dsg_homepage
+      BATTLEMETRICS_SERVER_ID: ${BATTLEMETRICS_SERVER_ID}
+      DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN}
+      DISCORD_GUILD_ID: ${DISCORD_GUILD_ID}
+      NEXT_PUBLIC_DISCORD_INVITE: ${NEXT_PUBLIC_DISCORD_INVITE}
+      NEXT_PUBLIC_DISCORD_GUILD_ID: ${NEXT_PUBLIC_DISCORD_GUILD_ID}
+      NEXT_PUBLIC_BASE_URL: ${NEXT_PUBLIC_BASE_URL}
+      DISCORD_ROLE_ID_BS: ${DISCORD_ROLE_ID_BS}
+      DISCORD_ROLE_ID_IR58: ${DISCORD_ROLE_ID_IR58}
+      DISCORD_ROLE_ID_1JGKP: ${DISCORD_ROLE_ID_1JGKP}
+      AAR_WEBHOOK_SECRET: ${AAR_WEBHOOK_SECRET}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

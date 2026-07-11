@@ -20,6 +20,21 @@ export interface DiscordEvent {
   userCount?: number;
 }
 
+export interface ClanCount {
+  name: string;
+  count: number;
+}
+
+export interface DiscordGuild {
+  id: string;
+  name: string;
+  iconUrl: string | null;
+  memberCount: number;
+  onlineCount: number;
+  totalClanMembers: number | null;
+  clanCounts: ClanCount[] | null;
+}
+
 export interface Clan {
   name: string;
   logoSrc: string;

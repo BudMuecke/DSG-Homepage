@@ -1,5 +1,6 @@
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
+import LiveMatchBanner from "@/components/LiveMatchBanner";
 import StatsBar from "@/components/StatsBar";
 import AboutSection from "@/components/AboutSection";
 import ServerStatus from "@/components/ServerStatus";
@@ -12,6 +13,7 @@ export default function Home() {
   return (
     <>
       <Navbar />
+      <LiveMatchBanner />
       <main className="flex-1">
         <Hero />
         <StatsBar />

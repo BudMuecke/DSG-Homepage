@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-bg-base: #0D0F0E;
-  --color-bg-card: #1A1C1B;
-  --color-bg-card-hover: #222523;
-  --color-accent: #FFC40B;
-  --color-accent-dim: #CC9D09;
-  --color-text-primary: #F0EDE8;
-  --color-text-muted: #7A7872;
-  --color-border: #2A2D2B;
+  --color-bg-base: oklch(8.3% 0.006 152);
+  --color-bg-card: oklch(12.2% 0.005 152);
+  --color-bg-card-hover: oklch(15.1% 0.006 152);
+  --color-accent: oklch(82.6% 0.179 82);
+  --color-accent-dim: oklch(72.1% 0.161 82);
+  --color-text-primary: oklch(94.4% 0.006 74);
+  --color-text-muted: oklch(52.3% 0.009 67);
+  --color-border: oklch(19.4% 0.006 152);
   --font-display: var(--font-barlow);
-  --font-body: var(--font-inter);
+  --font-body: var(--font-body);
 }
 
 * {
@@ -28,22 +28,23 @@ html {
 }
 
 body {
-  background-color: #0D0F0E;
-  color: #F0EDE8;
-  font-family: var(--font-inter), system-ui, sans-serif;
+  background-color: oklch(8.3% 0.006 152);
+  color: oklch(94.4% 0.006 74);
+  font-family: var(--font-body), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  line-height: 1.75;
 }
 
 ::-webkit-scrollbar {
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0D0F0E;
+  background: oklch(8.3% 0.006 152);
 }
 ::-webkit-scrollbar-thumb {
-  background: #2A2D2B;
+  background: oklch(19.4% 0.006 152);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #FFC40B;
+  background: oklch(82.6% 0.179 82);
 }

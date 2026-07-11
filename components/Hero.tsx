@@ -4,51 +4,71 @@ const DISCORD_INVITE = process.env.NEXT_PUBLIC_DISCORD_INVITE ?? "https://discor
 
 export default function Hero() {
   return (
-    <section
-      className="relative min-h-screen flex items-center justify-center overflow-hidden"
-      style={{ backgroundImage: "url('/dsg_images/umzugNologo.webp')", backgroundSize: "cover", backgroundPosition: "center" }}
-    >
-      {/* Dark overlays */}
-      <div className="absolute inset-0 bg-[#0D0F0E]/50" />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#0D0F0E] via-[#0D0F0E]/30 to-transparent" />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#0D0F0E]/60 via-[#0D0F0E]/20 to-transparent" />
+    <section className="relative min-h-screen flex items-end overflow-hidden">
+      {/* Background image — flipped horizontally */}
+      <div
+        className="absolute inset-0"
+        style={{
+          backgroundImage: "url('/dsg_images/umzugNologo-flip.png')",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          transform: "scaleX(-1)",
+        }}
+      />
+      {/* Layered overlays — leaner than before, let the image breathe */}
+      <div className="absolute inset-0 bg-[oklch(8.3%_0.006_152)]/35" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[oklch(8.3%_0.006_152)] via-[oklch(8.3%_0.006_152)]/20 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[oklch(8.3%_0.006_152)]/50 via-transparent to-transparent" />
 
-      {/* Content */}
-      <div className="relative z-10 max-w-7xl mx-auto px-6 pt-24 pb-32">
-        <div className="max-w-3xl">
-          {/* Eyebrow */}
-          <div className="flex items-center gap-3 mb-6">
-            <div className="h-px w-8 bg-[#FFC40B]" />
-            <span
-              className="text-[#FFC40B] text-xs font-bold uppercase tracking-[0.25em]"
-              style={{ fontFamily: "var(--font-barlow), sans-serif", fontWeight: 700 }}
-            >
-              Seit 2017
-            </span>
-          </div>
+      {/* Content pinned to bottom */}
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 pb-20 pt-40">
+        <div className="max-w-4xl">
 
-          {/* Logo + Headline */}
-          <div className="flex items-center gap-5 mb-4">
+          {/* Founded badge — single, earned, not repeated grammar */}
+          <p
+            className="text-[oklch(52.3%_0.009_67)] text-xs uppercase tracking-[0.35em] mb-6 font-semibold"
+            style={{ fontFamily: "var(--font-barlow), sans-serif" }}
+          >
+            Seit 2017
+          </p>
+
+          {/* Logo mark */}
+          <div className="mb-5">
             <Image
               src="/images/logo.svg"
               alt="DSG Logo"
-              width={64}
-              height={44}
-              className="h-14 w-auto"
+              width={80}
+              height={56}
+              className="h-16 w-auto"
               style={{ width: "auto" }}
             />
           </div>
 
-          <p
-            className="text-3xl md:text-4xl font-bold uppercase leading-tight text-[#F0EDE8] mb-3"
-            style={{ fontFamily: "var(--font-barlow), sans-serif", fontWeight: 700 }}
+          {/* Main headline — Apple-scale: massive, condensed, authoritative */}
+          <h1
+            className="font-black uppercase leading-[0.92] tracking-[-0.01em] text-[oklch(94.4%_0.006_74)] mb-6"
+            style={{
+              fontFamily: "var(--font-barlow), 'Arial Narrow', sans-serif",
+              fontWeight: 900,
+              fontSize: "clamp(3rem, 8.5vw, 6rem)",
+              textWrap: "balance",
+            }}
           >
-            Deutsche Squad Gemeinschaft
-          </p>
+            Deutsche Squad
+            <br />
+            Gemeinschaft
+          </h1>
 
-          <p className="text-[#C8C4BE] text-lg md:text-xl leading-relaxed mb-10 max-w-xl">
-            Deutschlands größte deutschsprachige Squad-Community. Taktisches
-            Teamplay, geordnete Strukturen — wir spielen Squad so wie es gedacht ist.
+          {/* Divider */}
+          <div className="w-12 h-px bg-[oklch(82.6%_0.179_82)] mb-6" />
+
+          {/* Tagline */}
+          <p
+            className="text-[oklch(72%_0.006_74)] text-lg md:text-xl leading-relaxed mb-10 max-w-lg"
+            style={{ fontFamily: "var(--font-body), system-ui, sans-serif" }}
+          >
+            Taktisches Teamplay, geordnete Strukturen — Squad gespielt so wie
+            es gedacht ist. Deutschlands beste Squad Community.
           </p>
 
           {/* CTAs */}
@@ -57,7 +77,7 @@ export default function Hero() {
               href={DISCORD_INVITE}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 bg-[#FFC40B] text-[#0D0F0E] px-8 py-3.5 text-sm font-black uppercase tracking-widest hover:bg-[#CC9D09] transition-colors"
+              className="inline-flex items-center gap-2.5 rounded-xl bg-[oklch(82.6%_0.179_82)] text-[oklch(8.3%_0.006_152)] px-8 py-3.5 text-sm font-black uppercase tracking-widest hover:bg-[oklch(72.1%_0.161_82)] transition-colors duration-200"
               style={{ fontFamily: "var(--font-barlow), sans-serif", fontWeight: 900 }}
             >
               <DiscordIcon />
@@ -66,11 +86,11 @@ export default function Hero() {
 
             <a
               href="#server"
-              className="inline-flex items-center gap-2 border border-[#F0EDE8]/30 text-[#F0EDE8] px-8 py-3.5 text-sm font-bold uppercase tracking-widest hover:border-[#FFC40B] hover:text-[#FFC40B] transition-colors"
+              className="inline-flex items-center gap-2.5 rounded-xl border border-[oklch(94.4%_0.006_74)]/20 text-[oklch(94.4%_0.006_74)]/80 px-8 py-3.5 text-sm font-bold uppercase tracking-widest hover:border-[oklch(94.4%_0.006_74)]/50 hover:text-[oklch(94.4%_0.006_74)] transition-colors duration-200"
               style={{ fontFamily: "var(--font-barlow), sans-serif", fontWeight: 700 }}
             >
               Server Status
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
                 <path d="M2 6h8M6 2l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </a>
@@ -78,13 +98,12 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* Bottom scroll hint */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-40">
-        <div className="w-px h-8 bg-[#F0EDE8] animate-pulse" />
-        <span className="text-[10px] uppercase tracking-widest text-[#F0EDE8]"
-          style={{ fontFamily: "var(--font-barlow), sans-serif" }}>
-          Scroll
-        </span>
+      {/* Scroll indicator */}
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 opacity-40">
+        <div className="w-px h-8 bg-[oklch(94.4%_0.006_74)] animate-pulse" />
+        <svg width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true">
+          <path d="M1 1l4 4 4-4" stroke="oklch(94.4% 0.006 74)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </div>
     </section>
   );
