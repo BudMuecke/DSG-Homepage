@@ -15,5 +15,14 @@
 # browser reject the response, and the API then fails silently.
 
 api.dsg-gaming.de {
+	# This host serves the API and nothing else. Next still builds the legacy
+	# frontend pages that live in this project -- the old homepage, /stats,
+	# /impressum, /datenschutz -- and without this guard they are all reachable
+	# here with 200. That publishes a second, outdated copy of the site on a
+	# second domain, legal pages included, and lets the dead stats pages hammer
+	# a database that is not configured.
+	@notapi not path /api/*
+	respond @notapi 404
+
 	reverse_proxy 127.0.0.1:3001
 }
