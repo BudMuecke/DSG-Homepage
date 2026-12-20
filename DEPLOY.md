@@ -52,10 +52,14 @@ sudo useradd --system --user-group --no-create-home \
 sudo git clone https://github.com/BudMuecke/DSG-Homepage.git /opt/dsg-homepage
 sudo chown -R dsg-api:dsg-api /opt/dsg-homepage
 
-# 2. Environment. Stays root-owned: systemd reads it before dropping privileges,
-#    so the service user never needs to see the secrets in it.
+# 2. Environment. Readable by dsg-api, not world-readable. The build needs it too,
+#    not just the running service: next.config.ts reads CORS_ALLOWED_ORIGIN at build
+#    time and NEXT_PUBLIC_* values are inlined into the bundle. Root-only 0600 makes
+#    `next build` log "Failed to load env from .env.local" and carry on with the
+#    wrong CORS origin baked in.
 sudo cp /opt/dsg-homepage/.env.local.example /opt/dsg-homepage/.env.local
-sudo chmod 600 /opt/dsg-homepage/.env.local
+sudo chown root:dsg-api /opt/dsg-homepage/.env.local
+sudo chmod 640 /opt/dsg-homepage/.env.local
 sudo $EDITOR /opt/dsg-homepage/.env.local
 #    Required: BATTLEMETRICS_TOKEN, DISCORD_BOT_TOKEN, CORS_ALLOWED_ORIGIN,
 #    NEXT_PUBLIC_BASE_URL. The ids (server, guild, invite, clan roles) are

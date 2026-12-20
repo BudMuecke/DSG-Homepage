@@ -21,7 +21,9 @@ WorkingDirectory=/opt/dsg-homepage/.next/standalone
 ExecStart=/usr/bin/node server.js
 
 # Secrets and ids. systemd reads this as root before dropping to dsg-api, so the
-# file may stay root-owned 0600 — the service user never needs to read it.
+# running service does not need access — but the BUILD does: next.config.ts reads
+# CORS_ALLOWED_ORIGIN and NEXT_PUBLIC_* values are inlined into the bundle, and
+# deploy/update.sh builds as dsg-api. Hence root:dsg-api 0640, not root-only 0600.
 EnvironmentFile=/opt/dsg-homepage/.env.local
 Environment=NODE_ENV=production
 

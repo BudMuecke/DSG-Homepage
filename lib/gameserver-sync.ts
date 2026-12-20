@@ -14,7 +14,7 @@ export async function getLastSyncedId(serverId: string): Promise<number> {
 }
 
 async function fetchMatchIds(lastId: number): Promise<number[]> {
-  const { rows } = await gsPool.query<{ id: number }>(
+  const { rows } = await gsPool().query<{ id: number }>(
     `SELECT id FROM matches WHERE id > $1 AND ended_at IS NOT NULL ORDER BY id ASC LIMIT $2`,
     [lastId, BATCH_SIZE],
   );
@@ -22,7 +22,7 @@ async function fetchMatchIds(lastId: number): Promise<number[]> {
 }
 
 async function fetchMatchPayload(matchId: number): Promise<AarMatchEndPayload> {
-  const { rows: matchRows } = await gsPool.query<{
+  const { rows: matchRows } = await gsPool().query<{
     id: number; server_id: string; map: string | null; layer: string | null;
     gamemode: string | null; team1_name: string | null; team2_name: string | null;
     team1_tickets: number | null; team2_tickets: number | null; winner: number | null;
@@ -38,7 +38,7 @@ async function fetchMatchPayload(matchId: number): Promise<AarMatchEndPayload> {
   const match = matchRows[0];
   if (!match) throw new Error(`Match ${matchId} not found on gameserver`);
 
-  const { rows: playerRows } = await gsPool.query<{
+  const { rows: playerRows } = await gsPool().query<{
     steam_id: string | null; eos_id: string | null; name: string;
     team: number | null; squad_name: string | null; role: string | null;
     kills: number; deaths: number; revives: number; revived: number;
@@ -53,7 +53,7 @@ async function fetchMatchPayload(matchId: number): Promise<AarMatchEndPayload> {
     [matchId],
   );
 
-  const { rows: killRows } = await gsPool.query<{
+  const { rows: killRows } = await gsPool().query<{
     attacker_steam_id: string | null; victim_steam_id: string | null;
     weapon: string | null; is_teamkill: boolean; timestamp: string | null;
   }>(

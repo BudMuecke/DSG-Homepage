@@ -14,6 +14,16 @@ RUN_AS=dsg-api
 
 [[ -d "$APP_DIR/.git" ]] || { echo "ERROR: $APP_DIR is not a git checkout" >&2; exit 1; }
 
+# The build reads .env.local, not just the running service: next.config.ts takes
+# CORS_ALLOWED_ORIGIN from it and NEXT_PUBLIC_* values are inlined into the bundle.
+# next only warns when it cannot read the file and then builds with the wrong values
+# baked in, which surfaces much later as a browser blocking every API response.
+if ! sudo -u "$RUN_AS" test -r "$APP_DIR/.env.local"; then
+	echo "ERROR: $RUN_AS cannot read $APP_DIR/.env.local" >&2
+	echo "Fix:   sudo chown root:$RUN_AS $APP_DIR/.env.local && sudo chmod 640 $APP_DIR/.env.local" >&2
+	exit 1
+fi
+
 echo "[update] fetching..."
 sudo -u "$RUN_AS" git -C "$APP_DIR" pull --ff-only
 
