@@ -57,8 +57,18 @@ sudo chown -R dsg-api:dsg-api /opt/dsg-homepage
 sudo cp /opt/dsg-homepage/.env.local.example /opt/dsg-homepage/.env.local
 sudo chmod 600 /opt/dsg-homepage/.env.local
 sudo $EDITOR /opt/dsg-homepage/.env.local
-#    Required: DATABASE_URL, GAMESERVER_DB_URL, BATTLEMETRICS_TOKEN,
-#    DISCORD_BOT_TOKEN, AAR_WEBHOOK_SECRET, CORS_ALLOWED_ORIGIN.
+#    Required: BATTLEMETRICS_TOKEN, DISCORD_BOT_TOKEN, CORS_ALLOWED_ORIGIN,
+#    NEXT_PUBLIC_BASE_URL. The ids (server, guild, invite, clan roles) are
+#    already filled in by the example file.
+#
+#    NOT required for the homepage: DATABASE_URL, GAMESERVER_DB_URL and
+#    AAR_WEBHOOK_SECRET. They belong to the AAR routes, and the AAR is a
+#    separate external service that this backend has nothing to do with. The
+#    frontend calls /api/discord-guild, /api/discord-events and
+#    /api/server-status, none of which touch a database. Leave all three empty
+#    and instrumentation.ts skips the gameserver sync cron by its own guard —
+#    no connection attempts, no error spam. The Sprint 1 database steps below
+#    apply only if the AAR routes are ever put back into use.
 
 # 3. Service
 sudo install -m 644 /opt/dsg-homepage/deploy/dsg-api.service \
