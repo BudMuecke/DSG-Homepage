@@ -33,7 +33,72 @@ npm run build
 npm run start
 ```
 
-Use a process manager (PM2, systemd) to keep it running and restart on crash.
+That is the local loop. For the production host see **Deploy auf dem Root-Server**
+below — this project is deployed as a systemd service, not with `npm run start`.
+
+---
+
+## Deploy auf dem Root-Server (5.9.122.245)
+
+The homepage frontend is a separate Angular project served as static files from the
+webspace. What runs here is the API only: everything under `app/api/**`.
+
+### Once
+
+```bash
+# 1. Service user and checkout
+sudo useradd --system --user-group --no-create-home \
+             --home-dir /opt/dsg-homepage --shell /usr/sbin/nologin dsg-api
+sudo git clone https://github.com/BudMuecke/DSG-Homepage.git /opt/dsg-homepage
+sudo chown -R dsg-api:dsg-api /opt/dsg-homepage
+
+# 2. Environment. Stays root-owned: systemd reads it before dropping privileges,
+#    so the service user never needs to see the secrets in it.
+sudo cp /opt/dsg-homepage/.env.local.example /opt/dsg-homepage/.env.local
+sudo chmod 600 /opt/dsg-homepage/.env.local
+sudo $EDITOR /opt/dsg-homepage/.env.local
+#    Required: DATABASE_URL, GAMESERVER_DB_URL, BATTLEMETRICS_TOKEN,
+#    DISCORD_BOT_TOKEN, AAR_WEBHOOK_SECRET, CORS_ALLOWED_ORIGIN.
+
+# 3. Service
+sudo install -m 644 /opt/dsg-homepage/deploy/dsg-api.service \
+                    /etc/systemd/system/dsg-api.service
+sudo systemctl daemon-reload
+
+# 4. First build and start
+sudo bash /opt/dsg-homepage/deploy/update.sh
+sudo systemctl enable dsg-api.service
+
+# 5. Reverse proxy — append deploy/Caddyfile.api to /etc/caddy/Caddyfile
+sudo caddy validate --config /etc/caddy/Caddyfile
+sudo systemctl reload caddy
+```
+
+Verify from outside:
+
+```bash
+curl -I https://api.dsg-gaming.de/api/server-status
+```
+
+Expected: a TLS handshake that completes and an `Access-Control-Allow-Origin` header
+in the response.
+
+### Every time after that
+
+```bash
+sudo bash /opt/dsg-homepage/deploy/update.sh
+```
+
+### Two things that bite
+
+**Port 3001, not 3000.** `squad-panel.service` already binds `127.0.0.1:3000` on this
+host. Whichever service starts second would die with `EADDRINUSE`. The port is set in
+`deploy/dsg-api.service` and repeated in `deploy/Caddyfile.api` — change one and the
+other has to follow.
+
+**`CORS_ALLOWED_ORIGIN` is not optional.** Without it `next.config.ts` falls back to
+`https://dsg-gaming.de`, which is right in production but wrong anywhere else. Get it
+wrong and the API answers normally while the browser discards every response.
 
 ---
 
@@ -71,14 +136,14 @@ openssl rand -hex 32
 In `squad-aar-logger.js` config:
 
 ```js
-dsgWebhookUrl: 'https://dsg-gaming.de/api/aar/match-end',
+dsgWebhookUrl: 'https://api.dsg-gaming.de/api/aar/match-end',
 dsgWebhookSecret: '<same value as AAR_WEBHOOK_SECRET>',
 ```
 
 Point the existing `statusWebhookUrl` at:
 
 ```
-https://dsg-gaming.de/api/aar/server-status
+https://api.dsg-gaming.de/api/aar/server-status
 ```
 
 ### 5. Verify
@@ -92,7 +157,7 @@ psql -d dsg_squadstats -c "SELECT id, map, player_count, ended_at FROM matches O
 Live status endpoint (no auth):
 
 ```
-GET https://dsg-gaming.de/api/aar/server-status
+GET https://api.dsg-gaming.de/api/aar/server-status
 ```
 
 ---
@@ -137,10 +202,10 @@ Each migration is additive. To roll back a sprint: drop only the tables it added
 
 ```bash
 # PM2
-pm2 logs dsg-squadstats
+pm2 logs dsg-api
 
 # systemd
-journalctl -u dsg-squadstats -f
+journalctl -u dsg-api -f
 ```
 
 Next.js logs match-end failures to stderr with prefix `[aar/match-end]`.

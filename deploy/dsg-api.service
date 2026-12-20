@@ -1,0 +1,71 @@
+[Unit]
+# API backend for the DSG homepage. The Angular frontend (DSG-Homepage-Next-Gen)
+# is static files on the webspace and calls this over https://api.dsg-gaming.de.
+Description=DSG Homepage API (Next.js)
+Documentation=https://github.com/BudMuecke/DSG-Homepage
+Wants=network-online.target
+After=network-online.target postgresql.service
+
+[Service]
+Type=simple
+User=dsg-api
+Group=dsg-api
+
+# Next builds with output: 'standalone' (next.config.ts). The runnable artefact is
+# .next/standalone/server.js, and it expects to be started FROM its own directory —
+# that is where it looks for .next/static, public/ and its cache. Running it from
+# /opt/dsg-homepage instead (as an earlier draft of BACKEND-SETUP.md had it) starts
+# the process but makes it miss all three. deploy/update.sh copies static/ and
+# public/ into place after every build; next does not do that by itself.
+WorkingDirectory=/opt/dsg-homepage/.next/standalone
+ExecStart=/usr/bin/node server.js
+
+# Secrets and ids. systemd reads this as root before dropping to dsg-api, so the
+# file may stay root-owned 0600 — the service user never needs to read it.
+EnvironmentFile=/opt/dsg-homepage/.env.local
+Environment=NODE_ENV=production
+
+# Port 3000 is taken: squad-panel.service binds 127.0.0.1:3000 on this host. Two
+# services on one port means whichever starts second dies with EADDRINUSE. If this
+# number changes, the reverse_proxy line in the Caddyfile has to change with it.
+Environment=PORT=3001
+
+# Loopback only — Caddy terminates TLS and proxies here. Unlike `next start`, the
+# standalone server does honour HOSTNAME, so no CLI flag is needed.
+Environment=HOSTNAME=127.0.0.1
+
+Restart=always
+RestartSec=5s
+
+# --- Hardening -------------------------------------------------------------
+# Nothing here shells out or needs privileges, so this can be stricter than the
+# panel's unit, which has to keep NoNewPrivileges off for sudo.
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+UMask=0077
+
+# ProtectSystem=strict makes the whole filesystem read-only. The route handlers use
+# `next: { revalidate }`, and that data cache is written under the standalone
+# directory — without this the cache silently fails and every request hits Discord
+# and BattleMetrics again, straight into their rate limits.
+ReadWritePaths=/opt/dsg-homepage/.next/standalone/.next
+
+# MemoryDenyWriteExecute is intentionally NOT set — V8's JIT flips RW pages to RX at
+# runtime and aborts with a fatal error when that is blocked. Same reason as in
+# squad-panel.service.
+
+[Install]
+WantedBy=multi-user.target

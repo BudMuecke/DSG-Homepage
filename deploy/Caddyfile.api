@@ -1,0 +1,19 @@
+# Site block for the API. Append this to /etc/caddy/Caddyfile on the root server,
+# next to the block that already serves the Squad panel.
+#
+#   sudo caddy validate --config /etc/caddy/Caddyfile
+#   sudo systemctl reload caddy
+#   sudo journalctl -u caddy -f      # watch the certificate being issued
+#
+# Caddy obtains and renews the Let's Encrypt certificate on its own; there is no
+# certbot on this host. Until this block exists, api.dsg-gaming.de has no
+# certificate, which is why port 443 currently accepts the connection and drops it
+# again — the symptom documented in BACKEND-SETUP.md.
+#
+# Do NOT add CORS headers here. Next.js already sends them (next.config.ts, driven
+# by CORS_ALLOWED_ORIGIN). A second Access-Control-Allow-Origin header makes the
+# browser reject the response, and the API then fails silently.
+
+api.dsg-gaming.de {
+	reverse_proxy 127.0.0.1:3001
+}
