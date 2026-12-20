@@ -5,6 +5,10 @@ export const revalidate = 60;
 
 export async function GET() {
   const serverId = process.env.BATTLEMETRICS_SERVER_ID;
+  // BattleMetrics stopped serving its API anonymously — an unauthenticated read
+  // answers 403 "A subscription is required to use the API." The token is the
+  // same personal token the Squad panel uses for its RCON scheduler.
+  const token = process.env.BATTLEMETRICS_TOKEN;
 
   if (!serverId) {
     return NextResponse.json(
@@ -13,10 +17,20 @@ export async function GET() {
     );
   }
 
+  if (!token) {
+    return NextResponse.json(
+      { error: "BATTLEMETRICS_TOKEN not configured" },
+      { status: 503 }
+    );
+  }
+
   try {
     const res = await fetch(
       `https://api.battlemetrics.com/servers/${serverId}`,
-      { next: { revalidate: 60 } }
+      {
+        headers: { Authorization: `Bearer ${token}` },
+        next: { revalidate: 60 },
+      }
     );
 
     if (!res.ok) {
