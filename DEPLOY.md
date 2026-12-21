@@ -83,10 +83,20 @@ sudo systemctl daemon-reload
 sudo bash /opt/dsg-homepage/deploy/update.sh
 sudo systemctl enable dsg-api.service
 
-# 5. Reverse proxy — append deploy/Caddyfile.api to /etc/caddy/Caddyfile
-sudo caddy validate --config /etc/caddy/Caddyfile
+# 5. Reverse proxy — its OWN file under conf.d, never appended to the Caddyfile
+sudo install -d -o root -g root -m 0755 /etc/caddy/conf.d
+sudo install -m 0644 -o root -g root /opt/dsg-homepage/deploy/Caddyfile.api \
+                                     /etc/caddy/conf.d/api.caddy
+sudo -u caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 sudo systemctl reload caddy
+sudo journalctl -u caddy -f      # watch the certificate being issued, then Ctrl-C
 ```
+
+> `/etc/caddy/Caddyfile` belongs to the panel repo and is overwritten in full on every
+> panel deploy (`squad-panel/deploy/Caddyfile`, installed per its DEPLOY.md section 8).
+> It ends with `import /etc/caddy/conf.d/*.caddy`, which is what makes this file take
+> effect — and what makes it survive the next panel deploy. Append the block to the
+> Caddyfile directly and it is gone the next time somebody updates the panel.
 
 Verify from outside:
 
@@ -95,7 +105,10 @@ curl -I https://api.dsg-gaming.de/api/server-status
 ```
 
 Expected: a TLS handshake that completes and an `Access-Control-Allow-Origin` header
-in the response.
+in the response. A handshake that fails with `ERR_SSL_PROTOCOL_ERROR` means Caddy has
+no certificate for the host, which means the site block is not in the running config —
+check `caddy adapt --config /etc/caddy/Caddyfile --adapter caddyfile | grep api.dsg`
+before looking anywhere else.
 
 ### Every time after that
 

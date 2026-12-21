@@ -1,9 +1,18 @@
-# Site block for the API. Append this to /etc/caddy/Caddyfile on the root server,
-# next to the block that already serves the Squad panel.
+# Site block for the API. Install this as its own file under /etc/caddy/conf.d/ on the
+# root server; the panel's Caddyfile pulls everything there in with
+# `import /etc/caddy/conf.d/*.caddy`.
 #
-#   sudo caddy validate --config /etc/caddy/Caddyfile
+#   sudo install -m 0644 -o root -g root \
+#     /opt/dsg-homepage/deploy/Caddyfile.api /etc/caddy/conf.d/api.caddy
+#   sudo -u caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
 #   sudo systemctl reload caddy
 #   sudo journalctl -u caddy -f      # watch the certificate being issued
+#
+# Do NOT append it to /etc/caddy/Caddyfile itself, however tempting. That file is
+# installed wholesale from the panel repo on every panel deploy
+# (squad-panel/deploy/Caddyfile), so a block appended there survives exactly until the
+# next one — and the failure then looks like ERR_SSL_PROTOCOL_ERROR on a host that was
+# working yesterday.
 #
 # Caddy obtains and renews the Let's Encrypt certificate on its own; there is no
 # certbot on this host. Until this block exists, api.dsg-gaming.de has no
