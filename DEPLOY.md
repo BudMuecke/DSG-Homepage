@@ -116,6 +116,18 @@ before looking anywhere else.
 sudo bash /opt/dsg-homepage/deploy/update.sh
 ```
 
+### Members' area („Meine DSG-Coins“, „Mein Clan“)
+
+Needs the whitelister and the auth service in the versions that know it, so it goes live
+last. Until all variables are set, `/api/mitglied` answers 503 and the rest is unaffected.
+
+1. `openssl rand -hex 32` twice: one key for the auth service, one for the whitelister.
+2. Auth service: `WEB_KEY` in `/opt/dsg-auth/.env.production`, then its `update.sh`.
+3. Whitelister: `WHITELISTER_WEBAPIKEY` in the environment of its service, then restart.
+4. Here: the block „Mitgliederbereich“ from `.env.local.example`, then `update.sh`.
+5. `curl -s https://api.dsg-gaming.de/api/mitglied` answers „Bitte melde dich an.“
+6. Upload the new build of `dsg-angular`.
+
 ### Two things that bite
 
 **Port 3001, not 3000.** `squad-panel.service` already binds `127.0.0.1:3000` on this

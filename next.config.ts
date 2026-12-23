@@ -35,6 +35,15 @@ const nextConfig: NextConfig = {
           { key: "Vary", value: "Origin" },
         ],
       },
+      {
+        // The members' area is the one part the browser writes to. It checks the Origin
+        // and its own session itself (lib/mitglied). For a key set twice, the later wins.
+        source: "/api/mitglied/:path*",
+        headers: [
+          { key: "Access-Control-Allow-Credentials", value: "true" },
+          { key: "Access-Control-Allow-Methods", value: "GET, POST, PATCH, DELETE, OPTIONS" },
+        ],
+      },
     ];
   },
 };
